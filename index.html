@@ -90,6 +90,28 @@ h2{font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.025em;line-height:1.15;fo
 footer{border-top:1px solid var(--line);padding:40px 0 100px;color:var(--mute);font-size:.92rem}
 footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px}
 .fl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
+/* live content */
+.tk{background:linear-gradient(90deg,var(--blue),#0891b2);color:#fff;overflow:hidden;white-space:nowrap;font-weight:600;font-size:.92rem;padding:9px 0}
+.tk-track{display:inline-flex;width:max-content;animation:tk 40s linear infinite}
+.tk:hover .tk-track{animation-play-state:paused}
+.tk-track span{padding-right:0}
+@keyframes tk{to{transform:translateX(-50%)}}
+.ban{border-radius:30px;overflow:hidden;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px)}
+.ban img{width:100%;max-height:480px;object-fit:cover}
+.ban div{padding:32px}
+.ban h2{font-size:clamp(1.8rem,5vw,3rem);margin-bottom:14px}
+.ban p,.jb p,.pr p{color:var(--mute);white-space:pre-line}
+.jobs{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.jb,.pr{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);display:flex;flex-direction:column}
+.ph{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.ph img{width:100%;height:200px;object-fit:cover}
+.jb>div,.pr>div{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.jb h3,.pr h3{font-size:1.15rem}
+.jb time{color:var(--cyan);font-size:.85rem;font-weight:600}
+.pr img{width:100%;height:220px;object-fit:cover}
+.price{font-size:1.3rem;font-weight:800;color:var(--cyan)}
+.pr .btn{margin-top:auto;align-self:flex-start}
+.credit{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 /* floating */
 .fab{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.45);animation:pulse 2.2s infinite}
 .fab svg{width:32px;height:32px;fill:#fff}
@@ -103,6 +125,8 @@ footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px
 </style>
 </head>
 <body>
+
+<div class="tk" id="tk" hidden aria-label="News"><div class="tk-track" id="tkTrack"></div></div>
 
 <header>
   <div class="wrap bar">
@@ -137,6 +161,8 @@ footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px
       </div>
     </div>
   </div>
+
+  <section id="featured" hidden><div class="wrap"><article class="ban" id="banBox"></article></div></section>
 
   <section id="services">
     <div class="wrap">
@@ -182,6 +208,20 @@ footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px
     </div>
   </section>
 
+  <section id="work" hidden>
+    <div class="wrap">
+      <div class="head"><h2>Our Recent Work</h2><p>A look at jobs we finished lately.</p></div>
+      <div class="jobs" id="jobsBox"></div>
+    </div>
+  </section>
+
+  <section id="sale" hidden>
+    <div class="wrap">
+      <div class="head"><h2>Items for Sale</h2><p>Message us on WhatsApp to reserve an item.</p></div>
+      <div class="jobs" id="saleBox"></div>
+    </div>
+  </section>
+
   <section class="why">
     <div class="wrap">
       <div class="head rv"><h2>Why choose Oasis</h2><p>Simple things done well, every day of the week.</p></div>
@@ -217,6 +257,7 @@ footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px
     <div><strong>Oasis Computers &amp; Printers</strong>A part of Oasis Investments Group · since 2024</div>
     <div>Rambe Road, Pansiyagama, Sri Lanka<br>Every day 8.00 AM - 5.00 PM</div>
   </div>
+  <div class="wrap credit">Site created by Oasis Investments (Pvt) Ltd · since 2024</div>
 </footer>
 
 <a class="fab" href="https://wa.me/94703637342" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><use href="#wa"/></svg></a>
@@ -236,6 +277,59 @@ footer strong{color:var(--ink);font-size:1.05rem;display:block;margin-bottom:4px
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
     els.forEach(function(el,i){el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
   }else{els.forEach(function(el){el.classList.add('in')})}
+})();
+</script>
+<script>
+(function(){
+  var U='https://vsfrrlwitqmmdboddmpr.supabase.co',K='sb_publishable_9Lhug3MQvDKnWvm32eOCLw_XEs52yfc';
+  function $(i){return document.getElementById(i)}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function img(u,alt){return /^https:\/\//.test(u||'')?'<img src="'+esc(u)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.remove()">':''}
+  function when(d){try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}}
+  async function get(q){try{var r=await q;return r.error?[]:(r.data||[])}catch(e){return[]}}
+  async function run(db){
+    var act=function(t){return db.from(t).select('*').eq('active',true).order('created_at',{ascending:false})};
+    var out=await Promise.all([
+      get(act('site_news')),
+      get(act('site_posts').eq('type','banner').limit(1)),
+      get(act('site_posts').eq('type','job').limit(24)),
+      get(act('sale_items').limit(48))
+    ]);
+    var news=out[0],ban=out[1],jobs=out[2],items=out[3];
+    if(news.length){
+      var half=news.map(function(n){return esc(n.message)}),unit=half.join(' ★ ')+' ★ ';
+      while(unit.length<220)unit+=unit;
+      $('tkTrack').innerHTML='<span>'+unit+'</span><span aria-hidden="true">'+unit+'</span>';
+      $('tkTrack').style.animationDuration=Math.max(20,unit.length*.16)+'s';
+      $('tk').hidden=false;
+    }
+    if(ban.length){
+      var b=ban[0];
+      $('banBox').innerHTML=img(b.image1,b.title)+'<div><h2>'+esc(b.title)+'</h2><p>'+esc(b.body)+'</p></div>';
+      $('featured').hidden=false;
+    }
+    if(jobs.length){
+      $('jobsBox').innerHTML=jobs.map(function(j){
+        var ph=img(j.image1,j.title)+img(j.image2,j.title);
+        return '<article class="jb">'+(ph?'<div class="ph">'+ph+'</div>':'')+'<div><time>'+when(j.created_at)+'</time><h3>'+esc(j.title)+'</h3><p>'+esc(j.body)+'</p></div></article>';
+      }).join('');
+      $('work').hidden=false;
+    }
+    if(items.length){
+      $('saleBox').innerHTML=items.map(function(it){
+        var pic=it.image1||it.image||it.image_url,n=Number(it.price),
+            msg=encodeURIComponent('Hi Oasis, I am interested in '+it.name);
+        return '<article class="pr">'+img(pic,it.name)+'<div><h3>'+esc(it.name)+'</h3>'+
+          (isNaN(n)?'':'<div class="price">Rs. '+n.toLocaleString('en-LK')+'</div>')+
+          '<p>'+esc(it.description)+'</p><a class="btn btn-wa sm" href="https://wa.me/94703637342?text='+msg+'" target="_blank" rel="noopener">WhatsApp</a></div></article>';
+      }).join('');
+      $('sale').hidden=false;
+    }
+  }
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+  s.onload=function(){try{run(window.supabase.createClient(U,K))}catch(e){}};
+  document.head.appendChild(s);
 })();
 </script>
 </body>
