@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Games, Films &amp; Software | Oasis Investments</title>
+<meta name="description" content="Order games, films and software from Oasis Investments, Pansiyagama, through WhatsApp.">
+<meta property="og:title" content="Oasis Shop: Games, Films &amp; Software">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#050914;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--tx:#e8eefc;--mu:#93a1c4;--ac:#2f7bff;--ac2:#00c2ff}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Plus Jakarta Sans','Noto Sans Sinhala',sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+a{color:inherit;text-decoration:none}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:40;background:rgba(5,9,20,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 0}
+.top{display:flex;align-items:center;gap:10px}
+.top .sp{flex:1}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;font-size:1.2rem;cursor:pointer;position:relative}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--ac);border-radius:10px;font-size:.7rem;padding:0 6px;font-weight:700}
+.back{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mu)}
+input,select,textarea{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:11px 13px;font:inherit}
+select option{background:#0a1124}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:12px;font:inherit;font-weight:700;font-size:.88rem;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff}
+.wa{background:#1fa855;border:0;color:#fff}
+.dng{color:#ff7b7b}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.tab{flex:none;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.filters{display:none;gap:10px;padding:8px 0}.filters.on{display:grid;grid-template-columns:1fr 1fr}
+h1{font-size:1.5rem;margin:18px 0 4px}.sin{color:var(--ac2);font-family:'Noto Sans Sinhala';font-weight:600;font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));padding:14px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;backdrop-filter:blur(10px);display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--ac)}
+.img{aspect-ratio:16/9;width:100%;object-fit:cover;background:#0d1730;display:block;cursor:pointer}
+.cb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-size:1rem;cursor:pointer}.meta{color:var(--mu);font-size:.82rem}
+.price{font-weight:800;color:var(--ac2);font-size:1.1rem;margin-top:auto}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:50px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:#0a1124;border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px;animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.drawer{justify-content:flex-end;align-items:stretch}
+.drawer .sheet{max-width:420px;height:100%;max-height:none;border-radius:0;animation:none;display:flex;flex-direction:column}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.ci div{flex:1;font-size:.9rem}
+.f{display:grid;gap:10px}.f label{font-size:.8rem;color:var(--mu);display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:12px;font-weight:600;display:none;max-width:90%}
+.toast.ok{background:#14663a}.toast.er{background:#8a2230}.toast.on{display:block}
+.arow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.arow span{flex:1}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top">
+<a class="back" href="index.html"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Home</a>
+<div class="sp"></div>
+<button class="ib" id="lockBtn" aria-label="Admin"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+<button class="ib" id="cartBtn" aria-label="Cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 7H6"/></svg><span class="badge" id="cnt">0</span></button>
+</div>
+<div style="margin-top:10px"><input id="q" type="search" placeholder="Search games, films, software"></div>
+<div class="tabs" id="tabs"></div>
+<div class="filters" id="flt"><select id="fg"></select><select id="fl"></select></div>
+</div></header>
+
+<main class="wrap">
+<p class="sin">ගේම්, චිත්‍රපට, මෘදුකාංග</p>
+<h1>Oasis Shop</h1>
+<div class="grid" id="grid"><p class="empty">Loading catalog...</p></div>
+</main>
+
+<div class="ov" id="detOv"><div class="sheet" id="det"></div></div>
+
+<div class="ov drawer" id="cartOv"><div class="sheet">
+<div class="sh"><h2>Your cart</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="items" style="flex:1;overflow:auto"></div>
+<div style="padding-top:12px;display:grid;gap:10px">
+<div style="display:flex;justify-content:space-between;font-weight:800"><span>Total</span><span id="tot">Rs. 0</span></div>
+<input id="cname" placeholder="Your name">
+<button class="btn wa" id="order">Order via WhatsApp</button></div>
+</div></div>
+
+<div class="ov" id="adOv"><div class="sheet" id="ad"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const sb=supabase.createClient('https://vsfrrlwitqmmdboddmpr.supabase.co','sb_publishable_9Lhug3MQvDKnWvm32eOCLw_XEs52yfc');
+const WA='94703637342',$=id=>document.getElementById(id);
+const cats={games:'Games',films:'Films',software:'Software'};
+let items=[],cat='all',cart=JSON.parse(sessionStorage.getItem('cart')||'[]'),admin=false;
+const rs=n=>'Rs. '+Number(n||0).toLocaleString('en-LK');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className='toast on '+(ok?'ok':'er');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',3800)}
+function show(id){$(id).classList.add('on')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('ov'))document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))});
+
+async function load(){
+ let q=sb.from('catalog_items').select('*').order('created_at',{ascending:false});
+ if(!admin)q=q.eq('available',true);
+ const{data,error}=await q;
+ if(error){$('grid').innerHTML='<p class="empty">Could not load the catalog. Please refresh.</p>';return}
+ items=data||[];buildFilters();render();if(admin)renderAdmin();
+}
+function buildFilters(){
+ const u=k=>[...new Set(items.filter(i=>i.category==='films'&&i[k]).map(i=>i[k]))].sort();
+ $('fg').innerHTML='<option value="">All genres</option>'+u('genre').map(x=>`<option>${esc(x)}</option>`).join('');
+ $('fl').innerHTML='<option value="">All languages</option>'+u('language').map(x=>`<option>${esc(x)}</option>`).join('');
+}
+$('tabs').innerHTML=[['all','All'],['games','Games'],['films','Films'],['software','Software']].map(t=>`<button class="tab${t[0]==='all'?' on':''}" data-c="${t[0]}">${t[1]}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('flt').classList.toggle('on',cat==='films');render()};
+['q','fg','fl'].forEach(i=>$(i).oninput=render);
+
+function details(i){
+ if(i.category==='games')return i.setup_size?'Setup size: '+i.setup_size:'';
+ if(i.category==='films')return[i.year,i.language,i.genre].filter(Boolean).join(', ');
+ return'Software';
+}
+function render(){
+ const s=$('q').value.toLowerCase(),g=$('fg').value,l=$('fl').value;
+ const list=items.filter(i=>(cat==='all'||i.category===cat)&&i.name.toLowerCase().includes(s)&&(cat!=='films'||((!g||i.genre===g)&&(!l||i.language===l))));
+ $('grid').innerHTML=list.length?list.map(i=>`<article class="card"><img class="img" loading="lazy" src="${esc(i.image_url)}" alt="${esc(i.name)}" data-d="${i.id}"><div class="cb"><h3 data-d="${i.id}">${esc(i.name)}</h3><div class="meta">${esc(details(i))}</div><div class="price">${rs(i.price)}</div><div class="acts"><button class="btn" data-a="${i.id}">Add to Cart</button><button class="btn pri" data-b="${i.id}">Buy Now</button></div></div></article>`).join(''):'<p class="empty">Nothing found. Try another search or category.</p>';
+}
+const find=id=>items.find(i=>String(i.id)===String(id));
+$('grid').onclick=e=>{const d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]'),b=e.target.closest('[data-b]');
+ if(d)showDet(find(d.dataset.d));if(a)add(find(a.dataset.a));if(b)buy(find(b.dataset.b))};
+function showDet(i){
+ $('det').innerHTML=`<div class="sh"><h2>${esc(i.name)}</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><img class="img" style="border-radius:12px;cursor:default" src="${esc(i.image_url)}" alt=""><p class="meta" style="margin:10px 0">${esc(details(i))}</p>${i.category==='games'&&i.min_requirements?`<h3>Minimum requirements</h3><p class="meta" style="white-space:pre-line;margin-bottom:10px">${esc(i.min_requirements)}</p>`:''}<div class="price" style="margin-bottom:10px">${rs(i.price)}</div><div class="acts"><button class="btn" id="da">Add to Cart</button><button class="btn pri" id="db">Buy Now</button></div>`;
+ $('da').onclick=()=>add(i);$('db').onclick=()=>buy(i);show('detOv');
+}
+function save(){sessionStorage.setItem('cart',JSON.stringify(cart));$('cnt').textContent=cart.length}
+function add(i){if(cart.some(c=>c.id===i.id))return toast('Already in your cart');cart.push({id:i.id,name:i.name,price:i.price,image_url:i.image_url});save();toast('Added to cart')}
+function msg(list,name){return'Hello Oasis, I would like to order:\n'+list.map((c,n)=>`${n+1}. ${c.name} - ${rs(c.price)}`).join('\n')+`\nTotal: ${rs(list.reduce((s,c)=>s+Number(c.price||0),0))}`+(name?`\nName: ${name}`:'')}
+function send(list){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg(list,$('cname').value.trim())),'_blank')}
+function buy(i){send([i])}
+function drawCart(){
+ $('items').innerHTML=cart.length?cart.map((c,n)=>`<div class="ci"><img src="${esc(c.image_url)}" alt=""><div>${esc(c.name)}<br><b>${rs(c.price)}</b></div><button class="btn dng" data-r="${n}">Remove</button></div>`).join(''):'<p class="empty">Your cart is empty.</p>';
+ $('tot').textContent=rs(cart.reduce((s,c)=>s+Number(c.price||0),0));
+}
+$('cartBtn').onclick=()=>{drawCart();show('cartOv')};
+$('items').onclick=e=>{const r=e.target.closest('[data-r]');if(r){cart.splice(+r.dataset.r,1);save();drawCart()}};
+$('order').onclick=()=>{if(!cart.length)return toast('Your cart is empty',false);if(!$('cname').value.trim())return toast('Please enter your name',false);send(cart)};
+
+/* ---------- Admin ---------- */
+$('lockBtn').onclick=async()=>{const{data}=await sb.auth.getSession();data.session?(admin=true,load(),adminUI()):loginUI()};
+function loginUI(){
+ $('ad').innerHTML=`<div class="sh"><h2>Admin login</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="f"><input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn pri" id="lg">Log in</button></div>`;
+ $('lg').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('le').value,password:$('lp').value});if(error)return toast('Login failed: '+error.message,false);admin=true;toast('Logged in');await load();adminUI()};
+ show('adOv');
+}
+function adminUI(){
+ $('ad').innerHTML=`<div class="sh"><h2>Manage catalog</h2><div style="display:flex;gap:8px"><button class="btn" id="lo">Log out</button><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><button class="btn pri" id="new" style="width:100%;margin-bottom:10px">Add new item</button><div id="al"></div>`;
+ $('lo').onclick=async()=>{await sb.auth.signOut();admin=false;document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));toast('Logged out');load()};
+ $('new').onclick=()=>form();renderAdmin();show('adOv');
+}
+function renderAdmin(){const a=$('al');if(!a)return;
+ a.innerHTML=items.map(i=>`<div class="arow"><span>${esc(i.name)} <small class="meta">(${cats[i.category]})</small></span><label class="meta"><input type="checkbox" style="width:auto" data-t="${i.id}" ${i.available?'checked':''}> Live</label><button class="btn" data-e="${i.id}">Edit</button><button class="btn dng" data-x="${i.id}">Delete</button></div>`).join('')||'<p class="empty">No items yet.</p>';
+ a.onclick=async e=>{const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
+  if(ed)form(find(ed.dataset.e));
+  if(x&&confirm('Delete this item?')){const{error}=await sb.from('catalog_items').delete().eq('id',x.dataset.x);error?toast('Delete failed: '+error.message,false):(toast('Item deleted'),load())}};
+ a.onchange=async e=>{const t=e.target.dataset.t;if(!t)return;const{error}=await sb.from('catalog_items').update({available:e.target.checked}).eq('id',t);error?toast('Update failed: '+error.message,false):(toast(e.target.checked?'Item is live':'Item hidden'),load())};
+}
+function form(i={}){
+ const c=i.category||'games';
+ $('ad').innerHTML=`<div class="sh"><h2>${i.id?'Edit item':'New item'}</h2><button class="btn" id="bk">Back</button></div><div class="f">
+ <label>Category<select id="fc">${Object.entries(cats).map(([k,v])=>`<option value="${k}" ${k===c?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Name<input id="fn" value="${esc(i.name)}"></label>
+ <div id="xf"></div>
+ <label>Price (Rs.)<input id="fp" type="number" min="0" value="${i.price??''}"></label>
+ <label>Image (auto-cropped to 16:9)<input id="ff" type="file" accept="image/*"></label>
+ <label>Or paste an image URL<input id="fu" value="${esc(i.image_url)}"></label>
+ <img id="pv" class="img" style="border-radius:10px;cursor:default;${i.image_url?'':'display:none'}" src="${esc(i.image_url)}" alt="">
+ <label style="display:flex;grid-auto-flow:column;align-items:center;justify-content:start;gap:8px"><input id="fa" type="checkbox" style="width:auto" ${i.available!==false?'checked':''}>Available in shop</label>
+ <button class="btn pri" id="sv">Save item</button></div>`;
+ const X={games:[['setup_size','Setup size (e.g. 110 GB)'],['min_requirements','Minimum requirements','t']],films:[['year','Year','n'],['language','Language'],['genre','Genre']],software:[]};
+ const xf=()=>{$('xf').innerHTML=X[$('fc').value].map(f=>`<label>${f[1]}${f[2]==='t'?`<textarea id="x_${f[0]}" rows="5">${esc(i[f[0]])}</textarea>`:`<input id="x_${f[0]}" ${f[2]==='n'?'type="number"':''} value="${esc(i[f[0]])}">`}</label>`).join('')};
+ xf();$('fc').onchange=xf;$('bk').onclick=adminUI;
+ let blob=null;
+ $('ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await crop(f);$('pv').src=URL.createObjectURL(blob);$('pv').style.display='block'}catch{toast('Could not read that image',false)}};
+ $('fu').oninput=()=>{blob=null;$('pv').src=$('fu').value;$('pv').style.display='block'};
+ $('sv').onclick=async()=>{
+  const cat=$('fc').value,name=$('fn').value.trim(),price=$('fp').value;
+  if(!name||price==='')return toast('Name and price are required',false);
+  $('sv').disabled=true;$('sv').textContent='Saving...';
+  try{
+   let url=$('fu').value.trim();
+   if(blob){const p=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const{error}=await sb.storage.from('catalog-images').upload(p,blob,{contentType:'image/jpeg'});if(error)throw error;url=sb.storage.from('catalog-images').getPublicUrl(p).data.publicUrl}
+   if(!url)throw new Error('Add an image or paste an image URL');
+   const row={category:cat,name,price:Number(price),image_url:url,available:$('fa').checked,setup_size:null,min_requirements:null,year:null,language:null,genre:null};
+   X[cat].forEach(f=>{const v=$('x_'+f[0]).value.trim();row[f[0]]=v===''?null:(f[2]==='n'?Number(v):v)});
+   const{error}=i.id?await sb.from('catalog_items').update(row).eq('id',i.id):await sb.from('catalog_items').insert(row);
+   if(error)throw error;
+   toast(i.id?'Item updated':'Item added');await load();adminUI();
+  }catch(err){toast('Save failed: '+(err.message||err),false);$('sv').disabled=false;$('sv').textContent='Save item'}
+ };
+}
+function crop(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+ const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;
+ const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
+ c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+
+save();load();
+sb.auth.getSession().then(({data})=>{if(data.session){admin=true;load()}});
+</script>
+</body>
+</html>
