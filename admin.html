@@ -17,7 +17,7 @@ h2{font-size:1.1rem;margin-bottom:14px}
 .card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:18px;backdrop-filter:blur(14px)}
 label{display:block;font-weight:600;font-size:.9rem;color:var(--mute);margin:12px 0 6px}
 input,select,textarea{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:1rem}
-input[type=file]{padding:12px}
+input[type=file]{padding:12px}input[type=checkbox]{width:22px;min-height:22px}
 select option{background:var(--bg2)}
 textarea{min-height:110px;resize:vertical}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -27,19 +27,21 @@ textarea{min-height:110px;resize:vertical}
 .btn.on{background:var(--wa);color:#04210f;border-color:transparent}
 .btn.del{color:var(--red);border-color:rgba(248,113,113,.5)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;position:sticky;top:0;z-index:5;padding:10px 0;background:rgba(5,11,26,.85);backdrop-filter:blur(12px)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:18px;position:sticky;top:0;z-index:5;padding:10px 0;background:rgba(5,11,26,.85);backdrop-filter:blur(12px)}
 .tabs button{min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--glass);color:var(--mute);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;padding:0 4px}
 .tabs button.act{background:var(--blue);color:#fff;border-color:transparent}
 .tabs button.lo{color:var(--red)}
 .row{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;background:rgba(255,255,255,.03)}
 .row.off{opacity:.55}
 .rt{display:flex;gap:12px;align-items:center}
-.rt img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.rt img{width:96px;aspect-ratio:16/9;border-radius:10px;object-fit:cover;flex:none}
 .rt b{display:block;word-break:break-word}.rt small{color:var(--mute)}
-.ra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ra{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
 .ra .btn{min-height:48px;padding:0}
 .empty{color:var(--mute);text-align:center;padding:16px}
 .pane{display:none}.pane.show{display:block}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px}.chk label{margin:0}
+#pv{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px}
 #login{max-width:420px;margin:12vh auto 0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--bg2);border:1px solid var(--cyan);padding:14px 22px;border-radius:999px;font-weight:600;opacity:0;transition:.3s;z-index:20;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:var(--red)}
@@ -51,22 +53,42 @@ textarea{min-height:110px;resize:vertical}
 
   <section id="login" class="card" hidden>
     <h1>Oasis <span>Admin</span></h1>
-    <p style="color:var(--mute)">Sign in with your sales app account.</p>
+    <p style="color:var(--mute)">Sign in with your admin account.</p>
     <label for="em">Email</label><input id="em" type="email" autocomplete="username" inputmode="email">
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
     <button class="btn pri" id="loginBtn">Sign in</button>
   </section>
 
   <section id="app" hidden>
-    <div class="top"><h1>Oasis <span>Admin</span></h1></div>
+    <div class="top"><h1>Oasis <span>Admin</span></h1><a class="btn" style="min-height:44px" href="shop.html">View shop</a></div>
     <nav class="tabs">
-      <button data-tab="news" class="act">News</button>
+      <button data-tab="catalog" class="act">Shop Catalog</button>
+      <button data-tab="news">News</button>
       <button data-tab="posts">Banner/Jobs</button>
       <button data-tab="items">Sale Items</button>
       <button id="logout" class="lo">Logout</button>
     </nav>
 
-    <div class="pane show" id="p-news">
+    <!-- SHOP CATALOG: games, films, software -->
+    <div class="pane show" id="p-catalog">
+      <div class="card">
+        <h2 id="cTitle">Add catalog item</h2>
+        <label for="ck">Category</label>
+        <select id="ck"><option value="games">Game</option><option value="films">Film</option><option value="software">Software</option></select>
+        <label for="cn">Name</label><input id="cn">
+        <div id="cx"></div>
+        <label for="cp">Price (Rs.)</label><input id="cp" type="number" inputmode="decimal" min="0">
+        <label for="cf">Image from phone (auto-cropped to 16:9)</label><input id="cf" type="file" accept="image/*">
+        <label for="cu">Or paste an image URL</label><input id="cu" inputmode="url">
+        <img id="pv" alt="" hidden>
+        <div class="chk"><input id="ca" type="checkbox" checked><label for="ca">Available in the shop</label></div>
+        <button class="btn pri" id="saveCat">Save item</button>
+        <button class="btn" id="cancelCat" style="width:100%;margin-top:10px" hidden>Cancel editing</button>
+      </div>
+      <div id="catList"></div>
+    </div>
+
+    <div class="pane" id="p-news">
       <div class="card">
         <h2>Add news message</h2>
         <label for="nm">Message</label><textarea id="nm" placeholder="e.g. Special offer on laminating this week"></textarea>
@@ -109,64 +131,99 @@ const U='https://vsfrrlwitqmmdboddmpr.supabase.co',K='sb_publishable_9Lhug3MQvDK
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>{try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}};
-let db;
+let db,rows={},editing=null,blob=null;
 try{db=supabase.createClient(U,K)}catch(e){document.body.innerHTML='<p style="padding:30px;color:#fff">Could not load Supabase. Check your connection and refresh.</p>'}
 
 function toast(m,bad){const t=$('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
 async function busy(btn,fn){const old=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';try{await fn()}catch(e){toast(e.message||'Something went wrong',true)}btn.disabled=false;btn.textContent=old}
 
-/* photos: resize to max 1200px wide, JPEG, then upload */
-async function compress(file){
-  const url=URL.createObjectURL(file);
-  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Could not read that photo'));i.src=url});
-  const w=Math.min(1200,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-  URL.revokeObjectURL(url);
-  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
-}
-async function upload(file){
-  if(!file)return null;
-  const blob=await compress(file);
+/* images */
+function loadImg(file){const url=URL.createObjectURL(file);return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{URL.revokeObjectURL(url);ok(i)};i.onerror=()=>no(new Error('Could not read that photo'));i.src=url})}
+const toBlob=c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+async function compress(file){ // posts and sale items: keep shape, max 1200px wide
+  const img=await loadImg(file),w=Math.min(1200,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return toBlob(c)}
+async function crop169(file){ // catalog: centre-crop to exactly 1280x720
+  const img=await loadImg(file),W=1280,H=720,r=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);return toBlob(c)}
+async function put(bucket,blob){
   const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
-  const {error}=await db.storage.from('site-images').upload(path,blob,{contentType:'image/jpeg'});
-  if(error)throw error;
-  return db.storage.from('site-images').getPublicUrl(path).data.publicUrl;
-}
+  const {error}=await db.storage.from(bucket).upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+  return db.storage.from(bucket).getPublicUrl(path).data.publicUrl}
+async function upload(file){return file?put('site-images',await compress(file)):null}
 
-/* lists */
+/* generic list: works for tables using "active" or "available" */
 async function list(table,el,f){
   const {data,error}=await db.from(table).select('*').order('created_at',{ascending:false});
   if(error){$(el).innerHTML='<p class="empty">'+esc(error.message)+'</p>';return}
+  rows[table]=data;
   $(el).innerHTML=data.length?data.map(r=>{
-    const o=f(r);
-    return `<div class="row${r.active?'':' off'}"><div class="rt">${o.img?`<img src="${esc(o.img)}" alt="">`:''}<div><b>${esc(o.t)}</b><small>${esc(o.s)}</small></div></div>
-    <div class="ra"><button class="btn ${r.active?'on':''}" data-a="tg" data-t="${table}" data-id="${esc(r.id)}" data-v="${r.active}">${r.active?'Active':'Hidden'}</button>
+    const k='available' in r?'available':'active',on=r[k],o=f(r);
+    return `<div class="row${on?'':' off'}"><div class="rt">${o.img?`<img src="${esc(o.img)}" alt="">`:''}<div><b>${esc(o.t)}</b><small>${esc(o.s)}</small></div></div>
+    <div class="ra"><button class="btn ${on?'on':''}" data-a="tg" data-t="${table}" data-k="${k}" data-id="${esc(r.id)}" data-v="${on}">${on?'Live':'Hidden'}</button>
+    ${table==='catalog_items'?`<button class="btn" data-a="edit" data-id="${esc(r.id)}">Edit</button>`:''}
     <button class="btn del" data-a="del" data-t="${table}" data-id="${esc(r.id)}">Delete</button></div></div>`}).join(''):'<p class="empty">Nothing here yet.</p>';
 }
+const CN={games:'Game',films:'Film',software:'Software'};
 const loaders={
+  catalog:()=>list('catalog_items','catList',r=>({t:r.name,s:CN[r.category]+' · Rs. '+Number(r.price).toLocaleString('en-LK'),img:r.image_url})),
   news:()=>list('site_news','newsList',r=>({t:r.message,s:fmt(r.created_at)})),
   posts:()=>list('site_posts','postList',r=>({t:r.title,s:(r.type==='banner'?'Banner':'Daily job')+' · '+fmt(r.created_at),img:r.image1})),
   items:()=>list('sale_items','itemList',r=>({t:r.name,s:'Rs. '+Number(r.price).toLocaleString('en-LK'),img:r.image1}))
 };
-const tableTab={site_news:'news',site_posts:'posts',sale_items:'items'};
+const tableTab={catalog_items:'catalog',site_news:'news',site_posts:'posts',sale_items:'items'};
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='edit'){editCat(b.dataset.id);return}
   const t=b.dataset.t,id=b.dataset.id;
   busy(b,async()=>{
     if(b.dataset.a==='tg'){
-      const {error}=await db.from(t).update({active:b.dataset.v!=='true'}).eq('id',id);if(error)throw error;
+      const {error}=await db.from(t).update({[b.dataset.k]:b.dataset.v!=='true'}).eq('id',id);if(error)throw error;
     }else{
       if(!confirm('Delete this permanently?'))return;
-      const {error}=await db.from(t).delete().eq('id',id);if(error)throw error;
-      toast('Deleted');
+      const {error}=await db.from(t).delete().eq('id',id);if(error)throw error;toast('Deleted');
     }
     await loaders[tableTab[t]]();
   });
 });
 
-/* add */
+/* ---- catalog form ---- */
+const FIELDS={games:[['setup_size','Setup size (e.g. 110 GB)'],['min_requirements','Minimum requirements','t']],films:[['year','Year','n'],['language','Language'],['genre','Genre']],software:[]};
+function drawFields(v={}){
+  $('cx').innerHTML=FIELDS[$('ck').value].map(f=>f[2]==='t'
+    ?`<label for="x_${f[0]}">${f[1]}</label><textarea id="x_${f[0]}">${esc(v[f[0]])}</textarea>`
+    :`<label for="x_${f[0]}">${f[1]}</label><input id="x_${f[0]}" ${f[2]==='n'?'type="number" inputmode="numeric"':''} value="${esc(v[f[0]])}">`).join('');
+}
+function preview(src){$('pv').hidden=!src;if(src)$('pv').src=src}
+function resetCat(){
+  editing=null;blob=null;$('cTitle').textContent='Add catalog item';$('cancelCat').hidden=true;
+  ['cn','cp','cu','cf'].forEach(i=>$(i).value='');$('ca').checked=true;$('ck').value='games';drawFields();preview('');
+}
+function editCat(id){
+  const r=rows.catalog_items.find(x=>String(x.id)===String(id));if(!r)return;
+  editing=r.id;blob=null;$('cTitle').textContent='Edit catalog item';$('cancelCat').hidden=false;
+  $('ck').value=r.category;$('cn').value=r.name;$('cp').value=r.price;$('cu').value=r.image_url||'';$('cf').value='';$('ca').checked=r.available;
+  drawFields(r);preview(r.image_url);window.scrollTo({top:0,behavior:'smooth'});
+}
+$('ck').onchange=()=>drawFields();
+$('cancelCat').onclick=resetCat;
+$('cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await crop169(f);preview(URL.createObjectURL(blob))}catch(err){toast(err.message,true)}};
+$('cu').oninput=()=>{blob=null;preview($('cu').value.trim())};
+$('saveCat').onclick=e=>busy(e.target,async()=>{
+  const category=$('ck').value,name=$('cn').value.trim(),price=parseFloat($('cp').value);
+  if(!name)throw new Error('Enter the item name');if(isNaN(price))throw new Error('Enter a price');
+  let image_url=$('cu').value.trim();
+  if(blob)image_url=await put('catalog-images',blob);
+  if(!image_url)throw new Error('Add an image from your phone or paste an image URL');
+  const row={category,name,price,image_url,available:$('ca').checked,setup_size:null,min_requirements:null,year:null,language:null,genre:null};
+  FIELDS[category].forEach(f=>{const v=$('x_'+f[0]).value.trim();row[f[0]]=v===''?null:(f[2]==='n'?parseInt(v,10):v)});
+  const {error}=editing?await db.from('catalog_items').update(row).eq('id',editing):await db.from('catalog_items').insert(row);
+  if(error)throw error;
+  toast(editing?'Item updated':'Item added to the shop');resetCat();loaders.catalog();
+});
+
+/* ---- news / posts / sale items ---- */
 $('addNews').onclick=e=>busy(e.target,async()=>{
   const m=$('nm').value.trim();if(!m)throw new Error('Type a message first');
   const {error}=await db.from('site_news').insert({message:m,active:true});if(error)throw error;
@@ -174,8 +231,7 @@ $('addNews').onclick=e=>busy(e.target,async()=>{
 });
 $('addPost').onclick=e=>busy(e.target,async()=>{
   const title=$('ptl').value.trim();if(!title)throw new Error('Enter a title');
-  const f1=$('pi1').files[0],f2=$('pi2').files[0];
-  const [image1,image2]=await Promise.all([upload(f1),upload(f2)]);
+  const [image1,image2]=await Promise.all([upload($('pi1').files[0]),upload($('pi2').files[0])]);
   const {error}=await db.from('site_posts').insert({type:$('pt').value,title,body:$('pb').value.trim(),image1,image2,active:true});if(error)throw error;
   ['ptl','pb','pi1','pi2'].forEach(i=>$(i).value='');toast('Post published');loaders.posts();
 });
@@ -187,7 +243,7 @@ $('addItem').onclick=e=>busy(e.target,async()=>{
   ['in','ip','id','ii'].forEach(i=>$(i).value='');toast('Item added');loaders.items();
 });
 
-/* tabs + auth */
+/* ---- tabs + auth ---- */
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('act',x===b));
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('show',p.id==='p-'+b.dataset.tab));
@@ -195,13 +251,12 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('logout').onclick=async()=>{await db.auth.signOut();toast('Logged out')};
 $('loginBtn').onclick=e=>busy(e.target,async()=>{
-  const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
-  if(error)throw error;
+  const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;
 });
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 function view(session){
   $('login').hidden=!!session;$('app').hidden=!session;
-  if(session){$('pw').value='';loaders.news()}
+  if(session){$('pw').value='';drawFields();loaders.catalog()}
 }
 if(db){
   db.auth.getSession().then(({data})=>view(data.session));
