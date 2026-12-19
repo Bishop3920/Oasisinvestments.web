@@ -65,7 +65,6 @@ h1{font-size:1.5rem;margin:18px 0 4px}.sin{color:var(--ac2);font-family:'Noto Sa
 <div class="top">
 <a class="back" href="index.html"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Home</a>
 <div class="sp"></div>
-<button class="ib" id="lockBtn" aria-label="Admin"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
 <button class="ib" id="cartBtn" aria-label="Cart"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 7H6"/></svg><span class="badge" id="cnt">0</span></button>
 </div>
 <div style="margin-top:10px"><input id="q" type="search" placeholder="Search games, films, software"></div>
@@ -90,7 +89,6 @@ h1{font-size:1.5rem;margin:18px 0 4px}.sin{color:var(--ac2);font-family:'Noto Sa
 <button class="btn wa" id="order">Order via WhatsApp</button></div>
 </div></div>
 
-<div class="ov" id="adOv"><div class="sheet" id="ad"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -109,7 +107,7 @@ async function load(){
  if(!admin)q=q.eq('available',true);
  const{data,error}=await q;
  if(error){$('grid').innerHTML='<p class="empty">Could not load the catalog. Please refresh.</p>';return}
- items=data||[];buildFilters();render();if(admin)renderAdmin();
+ items=data||[];buildFilters();render();
 }
 function buildFilters(){
  const u=k=>[...new Set(items.filter(i=>i.category==='films'&&i[k]).map(i=>i[k]))].sort();
@@ -150,67 +148,7 @@ $('cartBtn').onclick=()=>{drawCart();show('cartOv')};
 $('items').onclick=e=>{const r=e.target.closest('[data-r]');if(r){cart.splice(+r.dataset.r,1);save();drawCart()}};
 $('order').onclick=()=>{if(!cart.length)return toast('Your cart is empty',false);if(!$('cname').value.trim())return toast('Please enter your name',false);send(cart)};
 
-/* ---------- Admin ---------- */
-$('lockBtn').onclick=async()=>{const{data}=await sb.auth.getSession();data.session?(admin=true,load(),adminUI()):loginUI()};
-function loginUI(){
- $('ad').innerHTML=`<div class="sh"><h2>Admin login</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="f"><input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn pri" id="lg">Log in</button></div>`;
- $('lg').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('le').value,password:$('lp').value});if(error)return toast('Login failed: '+error.message,false);admin=true;toast('Logged in');await load();adminUI()};
- show('adOv');
-}
-function adminUI(){
- $('ad').innerHTML=`<div class="sh"><h2>Manage catalog</h2><div style="display:flex;gap:8px"><button class="btn" id="lo">Log out</button><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><button class="btn pri" id="new" style="width:100%;margin-bottom:10px">Add new item</button><div id="al"></div>`;
- $('lo').onclick=async()=>{await sb.auth.signOut();admin=false;document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));toast('Logged out');load()};
- $('new').onclick=()=>form();renderAdmin();show('adOv');
-}
-function renderAdmin(){const a=$('al');if(!a)return;
- a.innerHTML=items.map(i=>`<div class="arow"><span>${esc(i.name)} <small class="meta">(${cats[i.category]})</small></span><label class="meta"><input type="checkbox" style="width:auto" data-t="${i.id}" ${i.available?'checked':''}> Live</label><button class="btn" data-e="${i.id}">Edit</button><button class="btn dng" data-x="${i.id}">Delete</button></div>`).join('')||'<p class="empty">No items yet.</p>';
- a.onclick=async e=>{const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
-  if(ed)form(find(ed.dataset.e));
-  if(x&&confirm('Delete this item?')){const{error}=await sb.from('catalog_items').delete().eq('id',x.dataset.x);error?toast('Delete failed: '+error.message,false):(toast('Item deleted'),load())}};
- a.onchange=async e=>{const t=e.target.dataset.t;if(!t)return;const{error}=await sb.from('catalog_items').update({available:e.target.checked}).eq('id',t);error?toast('Update failed: '+error.message,false):(toast(e.target.checked?'Item is live':'Item hidden'),load())};
-}
-function form(i={}){
- const c=i.category||'games';
- $('ad').innerHTML=`<div class="sh"><h2>${i.id?'Edit item':'New item'}</h2><button class="btn" id="bk">Back</button></div><div class="f">
- <label>Category<select id="fc">${Object.entries(cats).map(([k,v])=>`<option value="${k}" ${k===c?'selected':''}>${v}</option>`).join('')}</select></label>
- <label>Name<input id="fn" value="${esc(i.name)}"></label>
- <div id="xf"></div>
- <label>Price (Rs.)<input id="fp" type="number" min="0" value="${i.price??''}"></label>
- <label>Image (auto-cropped to 16:9)<input id="ff" type="file" accept="image/*"></label>
- <label>Or paste an image URL<input id="fu" value="${esc(i.image_url)}"></label>
- <img id="pv" class="img" style="border-radius:10px;cursor:default;${i.image_url?'':'display:none'}" src="${esc(i.image_url)}" alt="">
- <label style="display:flex;grid-auto-flow:column;align-items:center;justify-content:start;gap:8px"><input id="fa" type="checkbox" style="width:auto" ${i.available!==false?'checked':''}>Available in shop</label>
- <button class="btn pri" id="sv">Save item</button></div>`;
- const X={games:[['setup_size','Setup size (e.g. 110 GB)'],['min_requirements','Minimum requirements','t']],films:[['year','Year','n'],['language','Language'],['genre','Genre']],software:[]};
- const xf=()=>{$('xf').innerHTML=X[$('fc').value].map(f=>`<label>${f[1]}${f[2]==='t'?`<textarea id="x_${f[0]}" rows="5">${esc(i[f[0]])}</textarea>`:`<input id="x_${f[0]}" ${f[2]==='n'?'type="number"':''} value="${esc(i[f[0]])}">`}</label>`).join('')};
- xf();$('fc').onchange=xf;$('bk').onclick=adminUI;
- let blob=null;
- $('ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await crop(f);$('pv').src=URL.createObjectURL(blob);$('pv').style.display='block'}catch{toast('Could not read that image',false)}};
- $('fu').oninput=()=>{blob=null;$('pv').src=$('fu').value;$('pv').style.display='block'};
- $('sv').onclick=async()=>{
-  const cat=$('fc').value,name=$('fn').value.trim(),price=$('fp').value;
-  if(!name||price==='')return toast('Name and price are required',false);
-  $('sv').disabled=true;$('sv').textContent='Saving...';
-  try{
-   let url=$('fu').value.trim();
-   if(blob){const p=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;const{error}=await sb.storage.from('catalog-images').upload(p,blob,{contentType:'image/jpeg'});if(error)throw error;url=sb.storage.from('catalog-images').getPublicUrl(p).data.publicUrl}
-   if(!url)throw new Error('Add an image or paste an image URL');
-   const row={category:cat,name,price:Number(price),image_url:url,available:$('fa').checked,setup_size:null,min_requirements:null,year:null,language:null,genre:null};
-   X[cat].forEach(f=>{const v=$('x_'+f[0]).value.trim();row[f[0]]=v===''?null:(f[2]==='n'?Number(v):v)});
-   const{error}=i.id?await sb.from('catalog_items').update(row).eq('id',i.id):await sb.from('catalog_items').insert(row);
-   if(error)throw error;
-   toast(i.id?'Item updated':'Item added');await load();adminUI();
-  }catch(err){toast('Save failed: '+(err.message||err),false);$('sv').disabled=false;$('sv').textContent='Save item'}
- };
-}
-function crop(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
- const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;
- const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
- c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);
- c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
-
 save();load();
-sb.auth.getSession().then(({data})=>{if(data.session){admin=true;load()}});
 </script>
 </body>
 </html>
