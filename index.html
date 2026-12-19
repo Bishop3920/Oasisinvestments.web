@@ -168,7 +168,7 @@ pt.innerHTML=P.map(p=>`<div class="card rv">${ic('gear')}<h3>${p[0]}</h3><p>${p[
 const W=[['shield','Honest work','We explain the problem and the price before we start.'],['tag','Fair prices','Reasonable rates for repairs, parts, printing and design.'],['pin','Right here in town','Find us at Rabe Para, Pansiyagama, with direct phone lines.']];
 wy.innerHTML=W.map(w=>`<div class="card rv">${ic(w[0])}<h3>${w[1]}</h3><p>${w[2]}</p></div>`).join('');
 menu.onclick=()=>mnav.classList.toggle('open');
-const SU='https://vsfrrlwitqmmdboddmpr.supabase.co',SK='sb_publishable_9Lhug3MQvDKnWvm32eOCLw_XEs52yfc';
+const SU='https://hukrgkziqtseuydhfxsy.supabase.co',SK='sb_publishable_0lbVEhq4cTOp0mmVJRBQ_A_ofj-QIea';
 const get=t=>fetch(SU+'/rest/v1/'+t+'?active=eq.true&order=created_at.desc&limit=12',{headers:{apikey:SK}}).then(r=>r.ok?r.json():[]).catch(()=>[]);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 (async()=>{
