@@ -69,6 +69,12 @@ footer p+p{margin-top:8px}
 .rv{opacity:0;transform:translateY(18px);transition:.6s}.rv.in{opacity:1;transform:none}
 :focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+.news{background:linear-gradient(90deg,var(--ac),#0891b2);color:#fff;font-weight:600;font-size:.9rem;padding:8px 0;overflow:hidden;white-space:nowrap}
+.news span{display:inline-block;padding-left:100%;animation:mq 28s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+.pimg{aspect-ratio:16/9;width:100%;object-fit:cover;border-radius:12px;background:#0d1730}
+.pr{font-weight:800;color:var(--ac2)}
+.sub{font-size:1.2rem;margin:26px 0 14px}
 </style>
 </head>
 <body>
@@ -81,6 +87,7 @@ footer p+p{margin-top:8px}
 </div>
 <div id="mnav"><a href="#home">Home</a><a href="#services">Services</a><a href="shop.html">Shop</a><a href="#contact">Contact</a></div></header>
 
+<div class="news" id="news" hidden><span id="nt"></span></div>
 <main>
 <section class="hero" id="home" style="padding-top:84px"><div class="wrap">
 <p class="sin">ඔයාගේ වාහනය, ඔයාගේ උපකරණ, ඔයාගේ ලෝකය</p>
@@ -100,7 +107,13 @@ footer p+p{margin-top:8px}
 <h2>Our divisions</h2><p class="lead">Six services, one trusted address. Ask about any of them on WhatsApp.</p>
 <div class="grid g3" id="sv"></div></div></section>
 
-<section class="alt" id="parts"><div class="wrap">
+<section class="alt" id="live" hidden><div class="wrap">
+<h2>Latest from Oasis</h2><p class="lead">News, offers and items for sale, updated by our team.</p>
+<div id="lpWrap" hidden><h3 class="sub">Offers and daily jobs</h3><div class="grid g3" id="lp"></div></div>
+<div id="liWrap" hidden><h3 class="sub">Items for sale</h3><div class="grid g3" id="li"></div></div>
+</div></section>
+
+<section id="parts"><div class="wrap">
 <h2>Auto spare parts</h2><p class="lead">Threewheel and motorcycle parts in stock. Message us the part and model and we will confirm availability.</p>
 <div class="grid" id="pt"></div></div></section>
 
@@ -155,6 +168,16 @@ pt.innerHTML=P.map(p=>`<div class="card rv">${ic('gear')}<h3>${p[0]}</h3><p>${p[
 const W=[['shield','Honest work','We explain the problem and the price before we start.'],['tag','Fair prices','Reasonable rates for repairs, parts, printing and design.'],['pin','Right here in town','Find us at Rabe Para, Pansiyagama, with direct phone lines.']];
 wy.innerHTML=W.map(w=>`<div class="card rv">${ic(w[0])}<h3>${w[1]}</h3><p>${w[2]}</p></div>`).join('');
 menu.onclick=()=>mnav.classList.toggle('open');
+const SU='https://vsfrrlwitqmmdboddmpr.supabase.co',SK='sb_publishable_9Lhug3MQvDKnWvm32eOCLw_XEs52yfc';
+const get=t=>fetch(SU+'/rest/v1/'+t+'?active=eq.true&order=created_at.desc&limit=12',{headers:{apikey:SK}}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async()=>{
+ const[n,p,i]=await Promise.all([get('site_news'),get('site_posts'),get('sale_items')]);
+ if(n.length){nt.textContent=n.map(x=>x.message).join('     |     ');news.hidden=false}
+ if(p.length){lpWrap.hidden=false;lp.innerHTML=p.map(x=>`<div class="card rv in">${x.image1?`<img class="pimg" loading="lazy" src="${E(x.image1)}" alt="">`:''}<h3>${E(x.title)}</h3><p>${E(x.body)}</p></div>`).join('')}
+ if(i.length){liWrap.hidden=false;li.innerHTML=i.map(x=>`<div class="card rv in">${x.image1?`<img class="pimg" loading="lazy" src="${E(x.image1)}" alt="">`:''}<h3>${E(x.name)}</h3><p>${E(x.description)}</p><div class="pr">Rs. ${Number(x.price).toLocaleString('en-LK')}</div><a class="btn wa" target="_blank" rel="noopener" href="${wa(N.shop,'Hello Oasis, I am interested in: '+x.name)}">Ask on WhatsApp</a></div>`).join('')}
+ live.hidden=!(p.length||i.length);
+})();
 mnav.onclick=()=>mnav.classList.remove('open');
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);x.target.querySelectorAll('[data-n]').forEach(c=>{const t=+c.dataset.n,s=c.dataset.s||'',st=performance.now();(function f(n){const p=Math.min((n-st)/1400,1);c.textContent=Math.round(t*p)+s;if(p<1)requestAnimationFrame(f)})(st)})}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
