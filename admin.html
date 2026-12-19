@@ -41,7 +41,7 @@ textarea{min-height:110px;resize:vertical}
 .empty{color:var(--mute);text-align:center;padding:16px}
 .pane{display:none}.pane.show{display:block}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px}.chk label{margin:0}
-#pv{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px}
+#pv{width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px;background:#0d1730}
 #login{max-width:420px;margin:12vh auto 0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--bg2);border:1px solid var(--cyan);padding:14px 22px;border-radius:999px;font-weight:600;opacity:0;transition:.3s;z-index:20;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:var(--red)}
@@ -78,7 +78,7 @@ textarea{min-height:110px;resize:vertical}
         <label for="cn">Name</label><input id="cn">
         <div id="cx"></div>
         <label for="cp">Price (Rs.)</label><input id="cp" type="number" inputmode="decimal" min="0">
-        <label for="cf">Image from phone (auto-cropped to 16:9)</label><input id="cf" type="file" accept="image/*">
+        <label for="cf">Poster image from phone (full image, no crop)</label><input id="cf" type="file" accept="image/*">
         <label for="cu">Or paste an image URL</label><input id="cu" inputmode="url">
         <img id="pv" alt="" hidden>
         <div class="chk"><input id="ca" type="checkbox" checked><label for="ca">Available in the shop</label></div>
@@ -143,9 +143,10 @@ const toBlob=c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
 async function compress(file){ // posts and sale items: keep shape, max 1200px wide
   const img=await loadImg(file),w=Math.min(1200,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return toBlob(c)}
-async function crop169(file){ // catalog: centre-crop to exactly 1280x720
-  const img=await loadImg(file),W=1280,H=720,r=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
-  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);return toBlob(c)}
+async function crop169(file){ // catalog poster: keep full image, no crop
+  const img=await loadImg(file),r=Math.min(900/img.naturalWidth,1350/img.naturalHeight,1);
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return toBlob(c)}
 async function put(bucket,blob){
   const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
   const {error}=await db.storage.from(bucket).upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
